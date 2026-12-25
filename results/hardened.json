@@ -1,0 +1,25 @@
+{
+  "tool": "subnet-doctor",
+  "version": "1.0.0",
+  "target": "/home/hatch/workspace/hackathon/bittensor/fixtures/hardened_subnet",
+  "files_scanned": 8,
+  "rules_evaluated": 50,
+  "overall_score": 100,
+  "grade": "A",
+  "verdict": "LAUNCH-READY (static preflight only)",
+  "category_scores": {
+    "migration": 100,
+    "security": 100,
+    "incentive": 100,
+    "quality": 100,
+    "launch": 100
+  },
+  "severity_counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": []
+}

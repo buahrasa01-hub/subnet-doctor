@@ -1,0 +1,4 @@
+.env
+wallets/
+__pycache__/
+*.key

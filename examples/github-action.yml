@@ -1,0 +1,19 @@
+# Drop into .github/workflows/subnet-doctor.yml in your subnet repo.
+name: Subnet Doctor preflight
+on: [push, pull_request]
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write   # for SARIF upload to Code Scanning
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Run Subnet Doctor (fail below 80)
+        run: |
+          python -m subnet_doctor . --format sarif --out subnet-doctor.sarif
+          python -m subnet_doctor . --min-score 80
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with: { sarif_file: subnet-doctor.sarif }

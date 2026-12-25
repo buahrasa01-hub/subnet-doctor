@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Subnet Doctor — Bittensor v11 Migration & Launch Preflight</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;background:#0b1020;color:#e8ecf8}
+.card{background:#151b33;border-radius:16px;padding:1.5rem;margin:1rem 0}code{background:#0b1020;padding:.15rem .4rem;border-radius:6px}
+.bar{flex:1;background:#2a3358;border-radius:99px;height:12px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6ee7b7,#38bdf8)}
+.row{display:flex;gap:1rem;align-items:center;margin:.4rem 0}.row span{width:120px;text-transform:capitalize}
+input{width:100%;padding:.6rem;border-radius:8px;border:1px solid #2a3358;background:#0b1020;color:#fff}
+table{width:100%;border-collapse:collapse}td{padding:.5rem;border-bottom:1px solid #2a3358;vertical-align:top}
+.critical{color:#f87171;font-weight:800}.high{color:#fb923c;font-weight:700}.medium{color:#facc15}</style></head>
+<body><div class="card"><h1>🩺 Subnet Doctor</h1>
+<p>Bittensor <b>v11 migration &amp; launch preflight</b>. Bittensor 11 removed Axon/Dendrite/Synapse
+(replaced by <code>btauth/1</code> signed HTTP) and the official subnet template is archived —
+yet most subnet repos still ship pre-v11 code, unauthenticated miner endpoints, and gameable incentives.</p>
+<p>Run it (zero dependencies, offline, never executes your code):</p>
+<p><code>python -m subnet_doctor path/to/your-subnet</code> ·
+<code>--format html|json|sarif|markdown</code> · <code>--min-score 80</code> (CI gate)</p>
+<p>Load a JSON report to explore it here: <input type="file" id="f" accept=".json"></p></div>
+<div class="card" id="out"><p><em>No report loaded yet — try <code>results/vulnerable.json</code> (33/100)
+vs <code>results/hardened.json</code> (100/100).</em></p></div>
+<script>
+document.getElementById('f').addEventListener('change',e=>{
+ const file=e.target.files[0]; if(!file)return;
+ file.text().then(t=>{const r=JSON.parse(t);
+  const bars=Object.entries(r.category_scores).map(([c,s])=>
+   `<div class="row"><span>${c}</span><div class="bar"><i style="width:${s}%"></i></div><b>${s}/100</b></div>`).join('');
+  const rows=r.findings.map(f=>`<tr><td class="${f.severity}">${f.severity.toUpperCase()}</td><td>${f.rule_id}</td>
+   <td><b>${f.title}</b><br><code>${f.file}:${f.line}</code> <code>${f.evidence.replace(/</g,'&lt;')}</code><br><em>Fix:</em> ${f.fix}</td></tr>`).join('');
+  document.getElementById('out').innerHTML=`<h2>${r.overall_score}/100 · grade ${r.grade}</h2><p>${r.verdict}</p>${bars}
+   <input placeholder="Filter findings…" oninput="document.querySelectorAll('#t tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+   <table id="t">${rows||'<tr><td>No findings 🎉</td></tr>'}</table>`;});
+});
+</script></body></html>

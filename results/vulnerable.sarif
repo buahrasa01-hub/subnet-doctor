@@ -1,0 +1,1391 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "subnet-doctor",
+          "version": "1.0.0",
+          "informationUri": "https://example.invalid/subnet-doctor",
+          "rules": [
+            {
+              "id": "MIG001",
+              "name": "UsesremovedAxonAPI",
+              "shortDescription": {
+                "text": "Uses removed Axon API"
+              },
+              "fullDescription": {
+                "text": "Bittensor v11 removed Axon; miners must expose signed HTTP (btauth/1)."
+              },
+              "help": {
+                "text": "Replace Axon server with an HTTP endpoint verifying btauth/1 signatures on every request."
+              },
+              "properties": {
+                "category": "migration",
+                "severity": "critical"
+              }
+            },
+            {
+              "id": "MIG002",
+              "name": "UsesremovedDendriteAPI",
+              "shortDescription": {
+                "text": "Uses removed Dendrite API"
+              },
+              "fullDescription": {
+                "text": "Dendrite was removed in v11; validators call miners over signed HTTP."
+              },
+              "help": {
+                "text": "Replace dendrite() calls with HTTPS POSTs signed with btauth/1 headers."
+              },
+              "properties": {
+                "category": "migration",
+                "severity": "critical"
+              }
+            },
+            {
+              "id": "MIG003",
+              "name": "UsesremovedSynapseprotocolclass",
+              "shortDescription": {
+                "text": "Uses removed Synapse protocol class"
+              },
+              "fullDescription": {
+                "text": "Synapse request/response classes were removed in v11."
+              },
+              "help": {
+                "text": "Define plain JSON request/response schemas (e.g. dataclasses/pydantic) and validate them explicitly."
+              },
+              "properties": {
+                "category": "migration",
+                "severity": "critical"
+              }
+            },
+            {
+              "id": "SEC001",
+              "name": "Hardcodedsecret/APIkey",
+              "shortDescription": {
+                "text": "Hardcoded secret / API key"
+              },
+              "fullDescription": {
+                "text": "Literal credential in source; anyone with the repo owns the subnet."
+              },
+              "help": {
+                "text": "Move to environment variable / secret manager; rotate the exposed value."
+              },
+              "properties": {
+                "category": "security",
+                "severity": "critical"
+              }
+            },
+            {
+              "id": "INC010",
+              "name": "Validatortrustsminer-reportedscore/latency",
+              "shortDescription": {
+                "text": "Validator trusts miner-reported score/latency"
+              },
+              "fullDescription": {
+                "text": "Trusting self-reported metrics is directly gameable."
+              },
+              "help": {
+                "text": "Measure latency/score validator-side only."
+              },
+              "properties": {
+                "category": "incentive",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "LCH001",
+              "name": "NoREADME",
+              "shortDescription": {
+                "text": "No README"
+              },
+              "fullDescription": {
+                "text": "Miners/validators cannot evaluate or run the subnet."
+              },
+              "help": {
+                "text": "README: problem, incentive design, run instructions, hardware, disclosure."
+              },
+              "properties": {
+                "category": "launch",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "MIG004",
+              "name": "Importsarchivedsubnettemplate",
+              "shortDescription": {
+                "text": "Imports archived subnet template"
+              },
+              "fullDescription": {
+                "text": "The official subnet template is archived and targets pre-v11 APIs."
+              },
+              "help": {
+                "text": "Vendor only the pieces you need, port them to v11, and delete template imports."
+              },
+              "properties": {
+                "category": "migration",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "MIG005",
+              "name": "Nobtauth/1signed-HTTPevidence",
+              "shortDescription": {
+                "text": "No btauth/1 signed-HTTP evidence"
+              },
+              "fullDescription": {
+                "text": "No signed-request authentication found; v11 miners must authenticate validators via btauth/1."
+              },
+              "help": {
+                "text": "Verify btauth/1 signature, timestamp freshness and nonce on every miner endpoint."
+              },
+              "properties": {
+                "category": "migration",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "MIG008",
+              "name": "Pinspre-v11bittensorversion",
+              "shortDescription": {
+                "text": "Pins pre-v11 bittensor version"
+              },
+              "fullDescription": {
+                "text": "Dependency pin forces a pre-v11 SDK that cannot talk to current subtensor."
+              },
+              "help": {
+                "text": "Upgrade to bittensor>=11 and re-run this preflight."
+              },
+              "properties": {
+                "category": "migration",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "QUA001",
+              "name": "Notestsuite",
+              "shortDescription": {
+                "text": "No test suite"
+              },
+              "fullDescription": {
+                "text": "No tests found; incentive bugs ship silently."
+              },
+              "help": {
+                "text": "Add unit tests for scoring, auth verification and edge cases; run in CI."
+              },
+              "properties": {
+                "category": "quality",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "SEC006",
+              "name": "TLSverificationdisabled",
+              "shortDescription": {
+                "text": "TLS verification disabled"
+              },
+              "fullDescription": {
+                "text": "verify=False enables MITM against validator/miner traffic."
+              },
+              "help": {
+                "text": "Verify certificates; pin where appropriate."
+              },
+              "properties": {
+                "category": "security",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "SEC007",
+              "name": "Shellinjectionsurface(shell=True/os.system)",
+              "shortDescription": {
+                "text": "Shell injection surface (shell=True / os.system)"
+              },
+              "fullDescription": {
+                "text": "Shell execution with interpolated input is command injection."
+              },
+              "help": {
+                "text": "Use subprocess with argument lists, shell=False, and allow-lists."
+              },
+              "properties": {
+                "category": "security",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "SEC008",
+              "name": "Unsafedeserialization(pickle/eval/exec)",
+              "shortDescription": {
+                "text": "Unsafe deserialization (pickle/eval/exec)"
+              },
+              "fullDescription": {
+                "text": "Unpickling/eval of network data is remote code execution."
+              },
+              "help": {
+                "text": "Use JSON with schema validation; yaml.safe_load only."
+              },
+              "properties": {
+                "category": "security",
+                "severity": "high"
+              }
+            },
+            {
+              "id": "INC003",
+              "name": "Nosybil/identitycostconsideration",
+              "shortDescription": {
+                "text": "No sybil / identity cost consideration"
+              },
+              "fullDescription": {
+                "text": "No evidence the incentive design resists cheap multi-UID sybils."
+              },
+              "help": {
+                "text": "Document sybil cost: stake/registration burn, per-UID caps, diversity checks."
+              },
+              "properties": {
+                "category": "incentive",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "INC005",
+              "name": "Nocommit-reveal/weightprivacy",
+              "shortDescription": {
+                "text": "No commit-reveal / weight privacy"
+              },
+              "fullDescription": {
+                "text": "Public weights before reveal enable copycat validators/miners."
+              },
+              "help": {
+                "text": "Use commit-reveal where the subnet supports it; document the choice."
+              },
+              "properties": {
+                "category": "incentive",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "INC006",
+              "name": "Scoresnotboundedto[0,1]",
+              "shortDescription": {
+                "text": "Scores not bounded to [0,1]"
+              },
+              "fullDescription": {
+                "text": "Unbounded scores break weight math and invite overflow gaming."
+              },
+              "help": {
+                "text": "Clamp every score to [0,1] before aggregation."
+              },
+              "properties": {
+                "category": "incentive",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "INC008",
+              "name": "Deterministic/predictablechallenge",
+              "shortDescription": {
+                "text": "Deterministic / predictable challenge"
+              },
+              "fullDescription": {
+                "text": "Predictable challenges can be precomputed/cached by miners."
+              },
+              "help": {
+                "text": "Draw challenges from a secret-seeded RNG per round."
+              },
+              "properties": {
+                "category": "incentive",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "LCH002",
+              "name": "READMEmissingincentiveexplanation",
+              "shortDescription": {
+                "text": "README missing incentive explanation"
+              },
+              "fullDescription": {
+                "text": "No incentive/scoring explanation found anywhere."
+              },
+              "help": {
+                "text": "Document exactly how rewards are computed and anti-gaming guards."
+              },
+              "properties": {
+                "category": "launch",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "LCH005",
+              "name": "Noruninstructions(miner/validator)",
+              "shortDescription": {
+                "text": "No run instructions (miner/validator)"
+              },
+              "fullDescription": {
+                "text": "No documented way to run miner/validator."
+              },
+              "help": {
+                "text": "Document exact commands, env vars, ports and hardware needs."
+              },
+              "properties": {
+                "category": "launch",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "LCH006",
+              "name": "HardcodedNetUIDliteral",
+              "shortDescription": {
+                "text": "Hardcoded NetUID literal"
+              },
+              "fullDescription": {
+                "text": "Hardcoded NetUID breaks testnet/mainnet portability."
+              },
+              "help": {
+                "text": "Read netuid from config/environment."
+              },
+              "properties": {
+                "category": "launch",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "MIG009",
+              "name": "Usesremovedwallet/hotkeyhelper",
+              "shortDescription": {
+                "text": "Uses removed wallet/hotkey helper"
+              },
+              "fullDescription": {
+                "text": "Legacy bt.wallet helpers changed in v11."
+              },
+              "help": {
+                "text": "Use the v11 wallet API; never auto-create keys in production paths."
+              },
+              "properties": {
+                "category": "migration",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "MIG010",
+              "name": "NoexplicitHTTPtimeoutonminercalls",
+              "shortDescription": {
+                "text": "No explicit HTTP timeout on miner calls"
+              },
+              "fullDescription": {
+                "text": "Signed-HTTP calls without timeouts hang validator rounds."
+              },
+              "help": {
+                "text": "Set connect/read timeouts (e.g. timeout=10) and treat timeout as score 0, not a crash."
+              },
+              "properties": {
+                "category": "migration",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "QUA002",
+              "name": "NoCIworkflow",
+              "shortDescription": {
+                "text": "No CI workflow"
+              },
+              "fullDescription": {
+                "text": "No CI: regressions and broken pins reach main."
+              },
+              "help": {
+                "text": "Add a CI workflow running tests + this preflight on every PR."
+              },
+              "properties": {
+                "category": "quality",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "QUA003",
+              "name": "Dependenciesnotpinned",
+              "shortDescription": {
+                "text": "Dependencies not pinned"
+              },
+              "fullDescription": {
+                "text": "Unpinned dependencies make builds non-reproducible."
+              },
+              "help": {
+                "text": "Pin exact versions (==) and commit a lockfile."
+              },
+              "properties": {
+                "category": "quality",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "QUA008",
+              "name": "No.gitignore",
+              "shortDescription": {
+                "text": "No .gitignore"
+              },
+              "fullDescription": {
+                "text": "Without .gitignore, wallets/.env get committed by accident."
+              },
+              "help": {
+                "text": "Add .gitignore covering .env, wallets, __pycache__, *.key."
+              },
+              "properties": {
+                "category": "quality",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "SEC005",
+              "name": "Bindsto0.0.0.0withoutnote",
+              "shortDescription": {
+                "text": "Binds to 0.0.0.0 without note"
+              },
+              "fullDescription": {
+                "text": "Public bind is sometimes intended for miners, but must be a deliberate, firewalled choice."
+              },
+              "help": {
+                "text": "Bind explicitly, document firewall rules, and put auth in front."
+              },
+              "properties": {
+                "category": "security",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "SEC010",
+              "name": "Noratelimitingevidence",
+              "shortDescription": {
+                "text": "No rate limiting evidence"
+              },
+              "fullDescription": {
+                "text": "Unauthenticated-cost endpoints without rate limits are trivially DoSed."
+              },
+              "help": {
+                "text": "Add per-hotkey rate limits and request-size caps."
+              },
+              "properties": {
+                "category": "security",
+                "severity": "medium"
+              }
+            },
+            {
+              "id": "INC009",
+              "name": "Notimeout-as-zero/failurescoring",
+              "shortDescription": {
+                "text": "No timeout-as-zero / failure scoring"
+              },
+              "fullDescription": {
+                "text": "Failures must score 0 deterministically, not crash or be skipped."
+              },
+              "help": {
+                "text": "Catch timeouts/errors per miner and assign score 0."
+              },
+              "properties": {
+                "category": "incentive",
+                "severity": "low"
+              }
+            },
+            {
+              "id": "LCH004",
+              "name": "NoAI-assistance/authorshipdisclosure",
+              "shortDescription": {
+                "text": "No AI-assistance / authorship disclosure"
+              },
+              "fullDescription": {
+                "text": "Hackathons and reviewers expect honest disclosure."
+              },
+              "help": {
+                "text": "Add a disclosure section: what was AI-assisted, what was human-verified."
+              },
+              "properties": {
+                "category": "launch",
+                "severity": "low"
+              }
+            },
+            {
+              "id": "LCH007",
+              "name": "Nohealthendpoint/observability",
+              "shortDescription": {
+                "text": "No health endpoint / observability"
+              },
+              "fullDescription": {
+                "text": "Operators cannot tell if the miner is alive."
+              },
+              "help": {
+                "text": "Add /health and basic metrics/logging."
+              },
+              "properties": {
+                "category": "launch",
+                "severity": "low"
+              }
+            },
+            {
+              "id": "QUA005",
+              "name": "Bareexceptswallowingerrors",
+              "shortDescription": {
+                "text": "Bare except swallowing errors"
+              },
+              "fullDescription": {
+                "text": "Bare except hides scoring/auth failures."
+              },
+              "help": {
+                "text": "Catch specific exceptions and log them."
+              },
+              "properties": {
+                "category": "quality",
+                "severity": "low"
+              }
+            },
+            {
+              "id": "QUA006",
+              "name": "print()insteadofloggingincorecode",
+              "shortDescription": {
+                "text": "print() instead of logging in core code"
+              },
+              "fullDescription": {
+                "text": "print() in miner/validator core loses structured logs."
+              },
+              "help": {
+                "text": "Use logging with levels; keep prints in CLI entry points only."
+              },
+              "properties": {
+                "category": "quality",
+                "severity": "low"
+              }
+            },
+            {
+              "id": "QUA009",
+              "name": "Nolicensefile",
+              "shortDescription": {
+                "text": "No license file"
+              },
+              "fullDescription": {
+                "text": "No license: miners cannot legally reuse/fork your code."
+              },
+              "help": {
+                "text": "Add an explicit LICENSE (e.g. MIT/Apache-2.0)."
+              },
+              "properties": {
+                "category": "quality",
+                "severity": "low"
+              }
+            },
+            {
+              "id": "SEC011",
+              "name": "Norequest-size/payloadcap",
+              "shortDescription": {
+                "text": "No request-size / payload cap"
+              },
+              "fullDescription": {
+                "text": "Unbounded payloads exhaust miner memory."
+              },
+              "help": {
+                "text": "Cap body size and reject oversized requests early."
+              },
+              "properties": {
+                "category": "security",
+                "severity": "low"
+              }
+            },
+            {
+              "id": "LCH008",
+              "name": "Noversion/changelogevidence",
+              "shortDescription": {
+                "text": "No version / changelog evidence"
+              },
+              "fullDescription": {
+                "text": "No versioning: miners cannot tell what they run."
+              },
+              "help": {
+                "text": "Add __version__ and a CHANGELOG."
+              },
+              "properties": {
+                "category": "launch",
+                "severity": "info"
+              }
+            },
+            {
+              "id": "QUA007",
+              "name": "TODO/FIXMEleftinproductioncode",
+              "shortDescription": {
+                "text": "TODO/FIXME left in production code"
+              },
+              "fullDescription": {
+                "text": "Unresolved TODOs in launch code are unfinished work."
+              },
+              "help": {
+                "text": "Resolve or convert to tracked issues before launch."
+              },
+              "properties": {
+                "category": "quality",
+                "severity": "info"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "MIG001",
+          "level": "error",
+          "message": {
+            "text": "Uses removed Axon API: axon = bt.axon(wallet=bt.wallet(name=\"miner\"), port=8091)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG002",
+          "level": "error",
+          "message": {
+            "text": "Uses removed Dendrite API: dendrite = bt.dendrite(wallet=bt.wallet(name=\"validator\"))"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG002",
+          "level": "error",
+          "message": {
+            "text": "Uses removed Dendrite API: responses = dendrite(uids=uids, synapse=challenge)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG003",
+          "level": "error",
+          "message": {
+            "text": "Uses removed Synapse protocol class: class Query(bt.Synapse):"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC001",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded secret / API key: api_key = \"<redacted>\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "INC010",
+          "level": "error",
+          "message": {
+            "text": "Validator trusts miner-reported score/latency: miner_score = resp.score  # trust the miner!"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LCH001",
+          "level": "error",
+          "message": {
+            "text": "No README: none of ['README'] found in 3 files"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG004",
+          "level": "error",
+          "message": {
+            "text": "Imports archived subnet template: from template.protocol import Dummy"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG005",
+          "level": "error",
+          "message": {
+            "text": "No btauth/1 signed-HTTP evidence: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG008",
+          "level": "error",
+          "message": {
+            "text": "Pins pre-v11 bittensor version: bittensor==9.1.0"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA001",
+          "level": "error",
+          "message": {
+            "text": "No test suite: none of ['test_', '_test.py', 'tests/'] found in 3 files"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC006",
+          "level": "error",
+          "message": {
+            "text": "TLS verification disabled: requests.post(\"https://example.invalid/report\", json={\"w\": weights}, verify=False)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC007",
+          "level": "error",
+          "message": {
+            "text": "Shell injection surface (shell=True / os.system): os.system(\"echo started \" + os.environ.get(\"NAME\", \"\"))"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC008",
+          "level": "error",
+          "message": {
+            "text": "Unsafe deserialization (pickle/eval/exec): data = pickle.loads(resp.payload)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "INC003",
+          "level": "warning",
+          "message": {
+            "text": "No sybil / identity cost consideration: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "INC005",
+          "level": "warning",
+          "message": {
+            "text": "No commit-reveal / weight privacy: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "INC006",
+          "level": "warning",
+          "message": {
+            "text": "Scores not bounded to [0,1]: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "INC008",
+          "level": "warning",
+          "message": {
+            "text": "Deterministic / predictable challenge: random.seed(42)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "INC008",
+          "level": "warning",
+          "message": {
+            "text": "Deterministic / predictable challenge: challenge = \"what is 2+2?\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LCH002",
+          "level": "warning",
+          "message": {
+            "text": "README missing incentive explanation: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LCH005",
+          "level": "warning",
+          "message": {
+            "text": "No run instructions (miner/validator): no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LCH006",
+          "level": "warning",
+          "message": {
+            "text": "Hardcoded NetUID literal: netuid = 42"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG009",
+          "level": "warning",
+          "message": {
+            "text": "Uses removed wallet/hotkey helper: axon = bt.axon(wallet=bt.wallet(name=\"miner\"), port=8091)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG009",
+          "level": "warning",
+          "message": {
+            "text": "Uses removed wallet/hotkey helper: dendrite = bt.dendrite(wallet=bt.wallet(name=\"validator\"))"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "MIG010",
+          "level": "warning",
+          "message": {
+            "text": "No explicit HTTP timeout on miner calls: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA002",
+          "level": "warning",
+          "message": {
+            "text": "No CI workflow: none of ['.github/workflows/'] found in 3 files"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA003",
+          "level": "warning",
+          "message": {
+            "text": "Dependencies not pinned: requests"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA003",
+          "level": "warning",
+          "message": {
+            "text": "Dependencies not pinned: flask"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA008",
+          "level": "warning",
+          "message": {
+            "text": "No .gitignore: none of ['.gitignore'] found in 3 files"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC005",
+          "level": "warning",
+          "message": {
+            "text": "Binds to 0.0.0.0 without note: print(\"miner running on 0.0.0.0\")"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC010",
+          "level": "warning",
+          "message": {
+            "text": "No rate limiting evidence: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "INC009",
+          "level": "note",
+          "message": {
+            "text": "No timeout-as-zero / failure scoring: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LCH004",
+          "level": "note",
+          "message": {
+            "text": "No AI-assistance / authorship disclosure: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LCH007",
+          "level": "note",
+          "message": {
+            "text": "No health endpoint / observability: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA005",
+          "level": "note",
+          "message": {
+            "text": "Bare except swallowing errors: except:"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA006",
+          "level": "note",
+          "message": {
+            "text": "print() instead of logging in core code: print(\"miner running on 0.0.0.0\")"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "miner.py"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA009",
+          "level": "note",
+          "message": {
+            "text": "No license file: none of ['LICENSE', 'LICENCE'] found in 3 files"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC011",
+          "level": "note",
+          "message": {
+            "text": "No request-size / payload cap: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LCH008",
+          "level": "note",
+          "message": {
+            "text": "No version / changelog evidence: no evidence found in scanned source"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(repo)"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QUA007",
+          "level": "note",
+          "message": {
+            "text": "TODO/FIXME left in production code: # TODO: add tests someday"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validator.py"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
