@@ -17,7 +17,7 @@ registration or after emissions leak. Existing tools simulate consensus/rewards 
 dashboard live subnets; none gates the repo before launch.
 
 ## Solution / prototype
-- CLI: `python -m subnet_doctor <repo>` — 50 rules, 5 categories, 0–100 scores,
+- CLI: `python -m subnet_doctor <repo>` — 53 rules, 5 categories, 0–100 scores,
   severity + evidence + fix per finding, `--min-score` CI gate.
 - Outputs: terminal, JSON, SARIF 2.1.0 (GitHub Code Scanning), Markdown, HTML report.
 - GitHub Action example, standalone web report viewer, logo + screenshot.
@@ -26,13 +26,15 @@ dashboard live subnets; none gates the repo before launch.
 ## Measured results
 - Legacy-template fixture: **33/100 (F)** — migration 0, security 11, 5 critical findings.
 - Hardened v11 fixture: **100/100 (A)** — zero findings.
-- **54 unit tests passing** (incl. evidence-redaction & false-positive regressions from the benchmark) (`python -m unittest discover -s tests`).
+- **77 unit tests passing** (incl. evidence-redaction, false-positive regressions, and btauth/1 conformance) (`python -m unittest discover -s tests`).
+- **btauth/1 conformance**: `--btauth-conformance` verifies the official guide's pinned ed25519 golden signature (payload, SS58, tamper rejection); sr25519 signature step honestly delegated to the SDK.
 - Sample reports committed in `results/`.
 
 ## Deliverables checklist
 - [x] Public repo (this repository)
 - [x] Working prototype (CLI + web viewer + fixtures)
-- [x] Demo video (`demo.mp4`, 1:52, voiceover TTS + captions)
+- [x] Demo video (`demo.mp4`, captions + narration, 77 tests / 53 rules / conformance)
+- [x] Logo PNG 512/1024 + 4 images 1280×720 (`assets/`, generated from real output)
 - [x] Benchmark 10 repo publik nyata (`BENCHMARK.md`, audit FP manual 123 kritis)
 - [x] Hosting: GitHub Pages report viewer
 - [x] Pitch (this file + README positioning/GTM section)

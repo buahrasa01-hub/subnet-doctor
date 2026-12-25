@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "target": "/home/hatch/workspace/hackathon/bittensor/fixtures/vulnerable_subnet",
   "files_scanned": 3,
-  "rules_evaluated": 50,
+  "rules_evaluated": 53,
   "overall_score": 33,
   "grade": "F",
   "verdict": "NOT READY \u2014 fix critical/high findings first",
@@ -127,7 +127,7 @@
       "line": 0,
       "evidence": "no evidence found in scanned source",
       "description": "No signed-request authentication found; v11 miners must authenticate validators via btauth/1.",
-      "fix": "Verify btauth/1 signature, timestamp freshness and nonce on every miner endpoint.",
+      "fix": "Verify X-Bittensor-* btauth/1 headers (bt.http_auth.verify): signature, nonce freshness (ns), receiver binding, replay store.",
       "autofix_diff": ""
     },
     {

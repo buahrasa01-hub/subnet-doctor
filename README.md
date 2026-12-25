@@ -17,12 +17,13 @@ python -m subnet_doctor path/to/your-subnet            # terminal report
 python -m subnet_doctor . --format html --out report.html
 python -m subnet_doctor . --format sarif --out report.sarif   # GitHub Code Scanning
 python -m subnet_doctor . --min-score 80               # CI gate (exit 1 below 80)
-python -m subnet_doctor --list-rules                   # all 50 rules
+python -m subnet_doctor --list-rules                   # all 53 rules
+python -m subnet_doctor --btauth-conformance           # official golden vector
 ```
 
 No installs, no network, no wallet, no keys. Scanned code is **read as text, never executed**.
 
-## What it checks — 50 rules, 5 categories, scored 0–100 each
+## What it checks — 53 rules, 5 categories, scored 0–100 each
 
 | Category | Examples |
 |---|---|
@@ -49,10 +50,25 @@ SARIF to Code Scanning. `web/index.html` is a standalone viewer for JSON reports
 ```bash
 python -m subnet_doctor fixtures/vulnerable_subnet   # 33/100, 5 critical, 9 high
 python -m subnet_doctor fixtures/hardened_subnet     # 100/100, no findings
-python -m unittest discover -s tests                 # 54 tests, all passing
+python -m unittest discover -s tests                 # 77 tests, all passing
 ```
 
 Reports from these runs are committed under [`results/`](results/) (JSON/SARIF/Markdown/HTML).
+
+## btauth/1 conformance (not just pattern-matching)
+
+`subnet_doctor/btauth.py` implements the normative wire format from the
+official signed-requests guide, stdlib-only: exact 8-line payload, SS58
+encode/decode with checksum, header shape → receiver → freshness →
+signature → replay verification in the specified order, and pure-Python
+ed25519 (RFC 8032). `--btauth-conformance` verifies the guide's pinned
+ed25519 golden signature and rejects a tampered body. Three rules target
+the failure modes judges actually see in the wild: fake `X-BT-*` headers
+(MIG011), trusting the attacker-controlled `X-Bittensor-Crypto` header
+(MIG012), and hashing re-serialized JSON instead of raw bytes (MIG013).
+Honest limit: sr25519 signature verification needs the SDK
+(`bt.http_auth.verify`) — the conformance module verifies everything up
+to that step and raises `UnsupportedScheme` rather than faking a pass.
 
 ## Why this, why now (positioning)
 
@@ -95,13 +111,13 @@ No third-party code was executed; fixtures are original, synthetic examples.
 ## Layout
 
 ```
-subnet_doctor/   scanner.py · rules.py (50 rules) · report.py · cli.py
+subnet_doctor/   scanner.py · rules.py (53 rules) · btauth.py · report.py · cli.py
 fixtures/        vulnerable_subnet/ (33/100) · hardened_subnet/ (100/100)
-tests/           54 unit tests (unittest, zero dependencies)
+tests/           77 unit tests (unittest, zero dependencies)
 examples/        github-action.yml
 web/             standalone JSON report viewer
 results/         committed sample reports
-assets/          logo.svg · screenshot.svg/png
+assets/          logo.svg/png · images/ (4 HackQuest images, tools/make_assets.py)
 ```
 
 MIT licensed. Python 3.9+, standard library only.

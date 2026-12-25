@@ -118,11 +118,30 @@ Submit Track 2 hanya jika semua ini benar dan bisa ditunjukkan ke juri:
 
 - [ ] Satu perintah instalasi dan satu perintah scan bekerja dari clone bersih.
 - [ ] Tes otomatis hijau di CI, termasuk fixture repo v10, repo v11 bersih, dan kasus false-positive.
-- [ ] Conformance `btauth/1` lulus golden vector atau kegagalannya dilaporkan jujur tanpa klaim palsu.
-- [ ] Benchmark repo publik nyata selesai, dengan metodologi dan batasan tertulis.
-- [ ] Demo video menunjukkan repo gagal preflight → perbaikan → lulus, bukan slide fitur.
+- [x] Conformance `btauth/1` lulus golden vector resmi (ed25519 pinned signature, payload 8 baris, SS58, tamper ditolak; `--btauth-conformance`). Batas jujur: verifikasi signature sr25519 tetap butuh SDK, modul menaikkan `UnsupportedScheme`, tidak pura-pura lulus.
+- [x] Benchmark repo publik nyata selesai (10 repo, `BENCHMARK.md`, audit FP manual).
+- [x] Demo video menunjukkan repo gagal preflight (33/100) → conformance → lulus (100/100) → CI gate, angka 53 rule/77 tes.
 - [ ] README membandingkan diri secara jujur dengan assay, tensortape, subtensor-studio, dan TaoWire tanpa mengklaim “satu-satunya”.
-- [ ] Tidak ada kebutuhan TAO, API key berbayar, server Ka, atau data mock yang disamarkan sebagai live.
+- [x] Tidak ada kebutuhan TAO, API key berbayar, atau server; fixture dilabeli sintetis.
 - [ ] Pitch GTM masuk akal: open-source core/CI gate dulu, bukan janji SaaS yang belum ada pengguna.
 
 Jika gerbang itu tidak tercapai, rekomendasi jujurnya adalah **tidak submit Bittensor** dan memakai waktu untuk peluang free lain dengan slot berbayar lebih banyak. Jika tercapai, Track 2 preflight adalah satu-satunya jalur Bittensor yang layak untuk Ka.
+
+
+## Update maksimalisasi (25 Des 2026, sesi lanjutan)
+
+- **Conformance nyata, bukan klaim**: modul `btauth.py` stdlib-only lulus
+  golden vector resmi; fixture hardened yang sebelumnya memakai header
+  palsu `X-BT-Auth` sudah dibetulkan ke pola `bt.http_auth.sign/verify`
+  asli, dan rule baru MIG011–MIG013 menangkap persis kegagalan itu
+  (header palsu, percaya header crypto penyerang, hash JSON re-serialize).
+  Ini menutup celah kredibilitas terbesar vs assay/tensortape yang
+  menonjolkan conformance btauth/1.
+- **Angka final terukur**: 53 rule, 77 tes hijau, fixture 33/100 (F) →
+  100/100 (A), conformance 7/7 PASS.
+- **Sisa kalah jujur**: assay (897 tes diklaim, PyPI, reproduksi insentif
+  17 subnet) tetap favorit juara 1; YumaLab/tensortape unggul demo
+  interaktif dan jumlah tes. Kita unggul di niche preflight migrasi +
+  conformance + CI gate dalam satu perintah offline. Estimasi tidak
+  berubah: top-2 15–25%, community $100 10–35% tergantung kampanye.
+  Belum "unggul total" atas assay — target realistis slot ke-2.

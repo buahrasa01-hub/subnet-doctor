@@ -120,3 +120,16 @@ class TestBenchmarkFixes(unittest.TestCase):
         self.assertNotIn("SEC004", ids(scan_snippet("@app.post('/x')\ndef x(u=Depends(get_current_user)): pass")))
     def test_tx_hash_not_private_key(self):
         self.assertNotIn("SEC003", ids(scan_snippet("genesis_hash = '0x"+"a"*64+"'")))
+
+class TestBtauthRules(unittest.TestCase):
+    def test_fake_btauth_headers_flagged(self):
+        self.assertIn("MIG011", ids(scan_snippet('h = {"X-BT-Auth": "btauth/1 signed"}')))
+    def test_real_btauth_headers_ok(self):
+        r = scan_snippet('# X-Bittensor-Signature via bt.http_auth.verify, timeout=10')
+        self.assertNotIn("MIG011", ids(r)); self.assertNotIn("MIG005", ids(r))
+    def test_trusting_crypto_header_flagged(self):
+        self.assertIn("MIG012", ids(scan_snippet(
+            "bt.http_auth.verify(h, b, expected_crypto_type=headers.get('X-Bittensor-Crypto'))")))
+    def test_reserialized_body_hash_flagged(self):
+        self.assertIn("MIG013", ids(scan_snippet(
+            "import hashlib, json\nd = hashlib.sha256(json.dumps(payload).encode()).hexdigest()")))

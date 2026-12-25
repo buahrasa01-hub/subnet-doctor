@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "target": "/home/hatch/workspace/hackathon/bittensor/fixtures/hardened_subnet",
   "files_scanned": 8,
-  "rules_evaluated": 50,
+  "rules_evaluated": 53,
   "overall_score": 100,
   "grade": "A",
   "verdict": "LAUNCH-READY (static preflight only)",

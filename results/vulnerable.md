@@ -1,7 +1,7 @@
 # Subnet Doctor report — 33/100 (grade F)
 
 **Verdict:** NOT READY — fix critical/high findings first  
-Files scanned: 3 · Rules: 50
+Files scanned: 3 · Rules: 53
 
 | Category | Score |
 |---|---|
@@ -74,7 +74,7 @@ The official subnet template is archived and targets pre-v11 APIs.
 
 No signed-request authentication found; v11 miners must authenticate validators via btauth/1.
 
-**Fix:** Verify btauth/1 signature, timestamp freshness and nonce on every miner endpoint.
+**Fix:** Verify X-Bittensor-* btauth/1 headers (bt.http_auth.verify): signature, nonce freshness (ns), receiver binding, replay store.
 
 ### [HIGH] MIG008 Pins pre-v11 bittensor version
 `requirements.txt:1` — `bittensor==9.1.0`

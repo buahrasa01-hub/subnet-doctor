@@ -25,9 +25,13 @@ def score_round(responses, ground_truth):
     wsum = sum(weights) or 1.0
     return [w / wsum for w in weights]  # commit-reveal used when setting weights on-chain
 
-def query_miner(url, payload):
-    import urllib.request, json
-    req = urllib.request.Request(url, data=json.dumps(payload).encode(),
-        headers={"X-BT-Auth": "btauth/1 signed", "Content-Type": "application/json"})
+def query_miner(wallet, miner_hotkey, url, payload):
+    """Sign with btauth/1 (X-Bittensor-* headers); fresh nonce per attempt."""
+    import bittensor as bt, urllib.request, json
+    body = json.dumps(payload).encode()
+    headers = bt.http_auth.sign(wallet, method="POST", path="/query",
+                                body=body, receiver_ss58=miner_hotkey)
+    headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=body, headers=headers)
     with urllib.request.urlopen(req, timeout=10) as r:  # explicit timeout=
         return json.loads(r.read())

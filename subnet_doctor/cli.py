@@ -11,7 +11,16 @@ def main(argv=None):
     p.add_argument("--out",help="write report to this file instead of stdout")
     p.add_argument("--min-score",type=int,default=0,help="exit 1 if overall score below this (CI gate)")
     p.add_argument("--list-rules",action="store_true")
+    p.add_argument("--btauth-conformance",action="store_true",help="verify btauth/1 golden vector from the official guide and exit")
     a=p.parse_args(argv)
+    if a.btauth_conformance:
+        from .btauth import conformance_report
+        ok=True
+        for name,passed,detail in conformance_report():
+            print(f"{'PASS' if passed else 'FAIL'}  {name}  ({detail})"); ok=ok and passed
+        print("btauth/1 conformance:", "PASS" if ok else "FAIL",
+              "- ed25519 golden vector; sr25519 signature check needs SDK (honest limit)")
+        return 0 if ok else 1
     if a.list_rules:
         for r in RULES: print(f"{r.id} [{r.category}/{r.severity}] {r.title}")
         print(f"\n{len(RULES)} rules"); return 0

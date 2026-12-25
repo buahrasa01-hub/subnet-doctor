@@ -1,4 +1,4 @@
-# Demo video script (~2.5 minutes, screen recording + voiceover)
+# Demo video script (rendered demo.mp4, 1:29, flite narration + burned captions, tools/make_video.py)
 
 **0:00 Hook** — "Bittensor 11 deleted Axon, Dendrite and Synapse, and archived the
 subnet template. If your subnet still looks like this…" *(show vulnerable fixture code)*
@@ -16,11 +16,13 @@ file-and-line evidence and a concrete fix — some with an auto-fix diff."
 → "Same subnet, ported to btauth/1 signed HTTP with nonce replay guards, ground-truth
 scoring, duplicate detection, clipped weights: 100 out of 100."
 
-**1:45 CI + reports** — show `--format html` report (filter "critical"), SARIF in
+**0:57 Conformance** — `--btauth-conformance` → 7/7 PASS vs official golden vector.
+
+**1:18 CI + reports** — show `--format html` report (filter "critical"), SARIF in
 GitHub Code Scanning, `--min-score 80` failing a PR. "Zero dependencies, offline,
 never executes your code, no wallet, no keys."
 
-**2:10 Proof + limits** — `python -m unittest discover -s tests` → 49 passing.
+**2:10 Proof + limits** — `python -m unittest discover -s tests` → 77 passing.
 "Honest limit: static analysis proves guards exist, not that your math is sound.
 100 means no known preflight blocker."
 
